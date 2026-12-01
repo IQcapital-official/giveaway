@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IQ Capital Giveaway Draw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif&display=swap">
+<style>
+/* Layout: Ziehungs-Terminal links, Bühne rechts zentriert. Weißer Grund; nur die Gewinner-Box im dunklen Offer-Design (Tannengrün, Punktraster, Glow). Bewusst ein heller Look. */
+:root{
+  --bg:#ffffff; --bg-2:#f6f8f7;
+  --glass:#f6f8f7; --glass-2:#eef2f0; --line:#e3e8e5; --line-2:#cfd8d3;
+  --fg:#0d0f0e; --muted:#5d6b65; --dim:#8a9690;
+  --mint:#1f5b48; --green:#1f5b48; --warn:#b4472f;
+  --d-bg:#040d0a; --d-line:rgba(255,255,255,.22); --d-muted:rgba(255,255,255,.62); --d-mint:#bfe6d4;
+  --sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --serif:"Instrument Serif","Bodoni 72",Didot,Georgia,serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100%;font-family:var(--sans);font-size:15px;line-height:1.5;letter-spacing:-.005em;color:var(--fg);background:var(--bg)}
+
+.topband{border-bottom:1px solid var(--line);background:var(--bg)}
+.topband .in{max-width:1500px;margin:0 auto;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.topband b{font-weight:700;font-size:19px;letter-spacing:-.02em}
+.topband b i{font-style:normal;color:var(--green)}
+.topband span{font-size:13px;font-weight:500;color:var(--muted)}
+
+.app{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:22px;align-items:start;
+  padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
+@media (max-width:920px){.app{grid-template-columns:minmax(0,1fr)}}
+
+/* Terminal */
+.panel{display:flex;flex-direction:column;gap:12px;min-width:0}
+.brand{padding:2px 2px 4px}
+.brand b{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.brand b i{font-style:normal;color:var(--mint)}
+.step{background:var(--glass);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;backdrop-filter:blur(4px)}
+.step h2{margin:0;font-size:15px;font-weight:700;display:flex;gap:10px;align-items:center}
+.step h2 i{font-style:normal;font-size:12px;font-weight:600;color:#fff;background:var(--fg);width:22px;height:22px;display:inline-grid;place-items:center;border-radius:3px}
+.note{color:var(--muted);font-size:13px;margin:0}
+.note.warn{color:var(--warn)}
+.drop{border:1px dashed var(--line-2);border-radius:4px;padding:18px;text-align:center;cursor:pointer;background:var(--bg);transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--green);background:#e8f3ee}
+.drop strong{display:block;font-weight:600}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:3px;background:var(--glass-2);border:1px solid var(--line);color:var(--muted)}
+.badge.sample{color:var(--green);border-color:#a9d6c4}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:420px){.grid2{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--fg);min-width:0}
+select,input[type=text],input[type=number],input[type=datetime-local]{width:100%;min-width:0;background:var(--bg);color:var(--fg);border:1px solid var(--line-2);border-radius:3px;padding:8px 9px;font:inherit;font-weight:400;font-size:13.5px}
+input:focus-visible,select:focus-visible,button:focus-visible,.drop:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+input:disabled,select:disabled{opacity:.5}
+.seg{display:flex;border:1px solid var(--line-2);border-radius:3px;overflow:hidden}
+.seg button{flex:1;background:transparent;color:var(--muted);border:0;padding:8px 6px;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.seg button + button{border-left:1px solid var(--line-2)}
+.seg button.on{background:var(--fg);color:#fff;font-weight:600}
+.seg button:disabled{cursor:not-allowed}
+.checks{display:flex;flex-direction:column;gap:5px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:7px 9px;font-weight:400}
+#productChecks{max-height:none}
+.checks label{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer;min-width:0}
+.checks label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.checks input[type=checkbox]{accent-color:var(--green)}
+.checks label.wt{cursor:default}
+.checks label.wt input{width:58px;flex:none;padding:4px 7px;margin-left:auto}
+.btn{background:transparent;color:var(--fg);border:1px solid var(--line-2);border-radius:3px;padding:11px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover:not(:disabled){border-color:var(--fg);background:var(--glass-2)}
+.btn.primary{background:var(--fg);color:#fff;border-color:var(--fg)}
+.btn.primary:hover:not(:disabled){background:var(--green);border-color:var(--green)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row > *{flex:1 1 auto}
+.admin{display:flex;flex-direction:column;gap:6px}
+.admin .w{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:6px 8px;font-size:12.5px;min-width:0}
+.admin .w code{font-family:var(--sans);color:var(--mint);font-weight:700}
+.admin .w span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.admin .w button{padding:4px 9px;font-size:12px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:#fff;padding:9px 16px;border-radius:3px;font-weight:600;font-size:13px;z-index:20}
+
+/* Bühne */
+.stage{display:flex;flex-direction:column;align-items:center;gap:24px;min-width:0;text-align:center;padding:28px 8px 32px}
+.stage-head{display:flex;flex-direction:column;align-items:center}
+.eyebrow{font-size:14px;font-weight:500;color:var(--mint);letter-spacing:.02em}
+.stage h1{margin:10px 0 0;font-weight:700;font-size:clamp(38px,5.4vw,72px);line-height:1.04;letter-spacing:-.035em;text-wrap:balance;max-width:22ch}
+.stage h1 em{font-style:normal;color:var(--fg)}
+.stage h1 small{display:block;font-size:16px;font-weight:500;letter-spacing:0;color:var(--muted);margin-top:16px}
+.rules{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;max-width:900px}
+.rules span{display:inline-flex;align-items:center;gap:8px;font-size:14px;padding:7px 13px;border:1px solid var(--line);border-radius:3px;background:var(--glass)}
+.rules span::before{content:"";width:16px;height:16px;flex:none;border-radius:2px;background:var(--fg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.6L12 5.4' fill='none' stroke='%23fff' stroke-width='1.7'/%3E%3C/svg%3E") center/13px no-repeat}
+.rules span b{font-weight:700;color:var(--mint)}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:10px;width:100%}
+.stat{flex:0 1 200px;min-width:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px 16px 12px;background:var(--bg);border:1px solid var(--line-2);border-radius:6px}
+.stat b{font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.4vw,58px);line-height:1;letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums}
+.stat span{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);white-space:nowrap}
+.drum{position:relative;width:100%;max-width:880px;color:#fff;border:1px solid #13392d;border-radius:8px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px 22px;text-align:center;overflow:hidden;isolation:isolate;
+  background:radial-gradient(520px 260px at 50% 40%,rgba(31,91,72,.65) 0%,transparent 70%),radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.2px) 0 0/7px 7px,linear-gradient(180deg,#071712,var(--d-bg));box-shadow:0 30px 70px -38px rgba(4,30,22,.75)}
+.drum::before,.drum::after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none;border:18px solid rgba(140,190,170,.08);box-shadow:inset 0 0 0 16px rgba(140,190,170,.05)}
+.drum::before{width:260px;height:260px;left:-120px;top:-130px}
+.drum::after{width:300px;height:300px;right:-130px;bottom:-160px}
+.drum .label{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--d-muted);padding-bottom:10px;border-bottom:1px solid var(--d-line);min-width:min(320px,80%)}
+.drum .name{font-size:clamp(34px,5.4vw,70px);font-weight:700;letter-spacing:-.035em;line-height:1.04;overflow-wrap:anywhere}
+.drum .sub{font-size:13px;color:var(--d-muted);font-variant-numeric:tabular-nums}
+.drum.rolling .name{color:rgba(255,255,255,.5)}
+.drum.hit{border-color:#3f9c7a;box-shadow:0 0 0 3px rgba(63,156,122,.25),0 30px 70px -30px rgba(4,30,22,.8)}
+.drum.hit .name{color:#fff}
+.drum.pop{animation:pop .9s cubic-bezier(.2,1.4,.4,1)}
+.drum.pop .name{animation:namePop .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.045)}100%{transform:scale(1)}}
+@keyframes namePop{0%{transform:scale(.6);opacity:0}45%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.chance{display:inline-flex;align-items:baseline;gap:8px;padding:7px 16px;border-radius:3px;background:#fff;color:#000;font-size:15px;font-weight:500}
+.chance b{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.winners{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
+.winners:empty{display:none}
+.win{flex:0 1 260px;border:1px solid var(--line-2);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--bg);min-width:0}
+.win .k{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
+.win .n{font-size:26px;font-weight:700;letter-spacing:-.025em;line-height:1.15;overflow-wrap:anywhere}
+.win .c{font-size:13px;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.win .m{font-size:12px;color:var(--dim);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.prizes{display:flex;flex-direction:column;gap:8px}
+.prize{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.prize .ph{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:var(--muted)}
+.prize .ph button{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;padding:2px 4px}
+.prize .ph button:hover:not(:disabled){color:var(--warn)}
+.prize .ph button:disabled{opacity:.3;cursor:not-allowed}
+.stage h1 .pl{display:block}
+.stage h1 .rk{display:inline-block;font-size:.5em;vertical-align:.45em;padding:.12em .45em;border-radius:4px;background:var(--fg);color:#fff;letter-spacing:-.01em;margin-right:.15em}
+.stage h1.multi{font-size:clamp(28px,3.6vw,48px);line-height:1.1}
+.win .p{font-size:13px;font-weight:600;color:var(--fg);padding:2px 8px;border-radius:3px;background:#e8f3ee;margin-bottom:2px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px;width:100%;max-width:820px;margin-top:6px;border-bottom:4px solid var(--fg);padding-inline:12px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.pod .who{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:112px;justify-content:flex-end;text-align:center;padding:0 4px}
+.pod .medal{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#3a2c08;background:var(--m);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 4px 12px -4px rgba(0,0,0,.35)}
+.pod .nm{font-size:clamp(18px,2.2vw,26px);font-weight:700;letter-spacing:-.025em;line-height:1.1;overflow-wrap:anywhere}
+.pod .nm.tbd{color:var(--dim)}
+.pod .ch{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.pod .pz{font-size:12.5px;color:var(--muted)}
+.pod .blk{width:100%;border-radius:6px 6px 0 0;background:var(--m);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10px;color:rgba(0,0,0,.42);box-shadow:inset 0 -6px 0 rgba(0,0,0,.05)}
+.pod .blk b{font-size:clamp(34px,4vw,52px);font-weight:700;letter-spacing:-.03em;line-height:1}
+.pod .blk span{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.pod.g{--m:linear-gradient(160deg,#faf1c4 0%,#ecd88f 55%,#dcc277 100%)}
+.pod.s{--m:linear-gradient(160deg,#f7f8f9 0%,#e1e4e7 55%,#ccd1d6 100%)}
+.pod.b{--m:linear-gradient(160deg,#f8dcc4 0%,#e5b994 55%,#d3a07a 100%)}
+.pod.g .blk{height:170px}.pod.s .blk{height:125px}.pod.b .blk{height:90px}
+.pod.new .who{animation:namePop .9s cubic-bezier(.2,1.6,.4,1)}
+@media (max-width:520px){.pod .who{min-height:130px}.pod.g .blk{height:120px}.pod.s .blk{height:90px}.pod.b .blk{height:65px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<div class="topband"><div class="in"><b>IQ Capital<i>.</i></b><span id="topPrize">Live Giveaway · 3× 50K Instant Funded</span></div></div>
+<div class="app">
+  <aside class="panel" aria-label="Controls">
+    <div class="brand"><b>Terminal</b></div>
+
+    <section class="step">
+      <h2><i>1</i>Load order export</h2>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose file">
+        <strong>Drop CSV or Excel file here</strong>
+      </div>
+      <input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden>
+      <p class="note" id="fileInfo"></p>
+    </section>
+
+    <section class="step" hidden>
+      <h2><i>2</i>Map columns</h2>
+      <div class="grid2">
+        <label class="f">Purchase date<select id="c_date"></select></label>
+        <label class="f">Email<select id="c_email"></select></label>
+        <label class="f">First name<select id="c_first"></select></label>
+        <label class="f">Last name<select id="c_last"></select></label>
+        <label class="f">Full name<select id="c_name"></select></label>
+        <label class="f">Order ID<select id="c_order"></select></label>
+        <label class="f">Status<select id="c_status"></select></label>
+        <label class="f">Product<select id="c_product"></select></label>
+      </div>
+    </section>
+
+    <section class="step">
+      <h2><i>2</i>Prizes</h2>
+      <div class="seg" id="pmodeSeg"><button type="button" data-v="standard" class="on">Standard</button><button type="button" data-v="places">Places 1, 2, 3</button></div>
+      <div class="prizes" id="prizes"></div>
+      <button class="btn" id="addPrize" type="button">+ Add prize</button>
+      <p class="note" id="prizeNote"></p>
+    </section>
+
+    <section class="step">
+      <h2><i>3</i>Rules</h2>
+      <label class="f">Purchases from<input type="datetime-local" id="from"></label>
+      <label class="f">Time zone (for dates without a time zone)
+        <div class="seg" id="tzSeg"><button type="button" data-v="local" class="on">Local (Berlin)</button><button type="button" data-v="utc">UTC</button></div>
+      </label>
+      <label class="f">Tickets
+        <div class="seg" id="modeSeg"><button type="button" data-v="order" class="on">Per order (weighted)</button><button type="button" data-v="person">1 per person</button></div>
+      </label>
+      <div id="productWrap" class="f" hidden><span>Tickets per order</span><div class="checks" id="productChecks"></div></div>
+      <div id="statusWrap" class="f" hidden><span>Status</span><div class="checks" id="statusChecks"></div></div>
+      <p class="note" id="ruleWarn"></p>
+    </section>
+
+    <section class="step">
+      <h2><i>4</i>Draw</h2>
+      <div class="row">
+        <button class="btn primary" id="drawBtn" disabled>Draw next winner</button>
+        <button class="btn" id="resetBtn" disabled>Reset</button>
+      </div>
+    </section>
+
+    <section class="step" id="adminStep" hidden>
+      <h2><i>!</i>Contact winners</h2>
+      <div class="admin" id="admin"></div>
+    </section>
+  </aside>
+
+  <main class="stage" aria-label="Stage">
+    <div class="stage-head">
+      <div>
+        <h1 id="headline"></h1>
+      </div>
+    </div>
+    <div class="rules" id="rulesLine"></div>
+
+    <div class="stats">
+      <div class="stat"><b id="s_people">0</b><span>Participants</span></div>
+      <div class="stat"><b id="s_orders">0</b><span>Orders</span></div>
+      <div class="stat"><b id="s_tickets">0</b><span>Tickets</span></div>
+      <div class="stat"><b id="s_win">0 / 3</b><span>Winners drawn</span></div>
+    </div>
+
+    <div class="drum" id="drum">
+      <div class="label" id="drumLabel">Ready</div>
+      <div class="name" id="drumName">Draw starts soon</div>
+      <div class="chance" id="drumChance" hidden></div>
+      <div class="sub" id="drumSub"></div>
+    </div>
+
+    <div class="podium" id="podium" hidden></div>
+    <div class="winners" id="winners"></div>
+
+
+  </main>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const KEYS=['date','email','first','last','name','order','status','product'];
+const PROMO='TRADEX';
+const SIZES=['25K','50K','100K','200K'];
+const PRIZES=[{type:'Instant Funded',model:'Core',size:'50K',qty:3}];
+const PLACES=[{type:'Instant Funded',model:'Core',size:'100K'},{type:'Instant Funded',model:'Core',size:'50K'},{type:'Challenge',model:'Core',size:'50K'}];
+let PMODE='standard';
+const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]||'th');
+const prizeName=p=>p.size+' '+(p.type==='Challenge'?p.model+' Challenge':p.type);
+const list=()=>PMODE==='places'?PLACES:PRIZES;
+/* Ziehreihenfolge: Standard = Listenreihenfolge, Plätze = von hinten nach vorne (3., 2., 1.) */
+function drawList(){
+  if(PMODE==='places') return PLACES.map((p,i)=>({place:i+1,label:ord(i+1)+' place',name:prizeName(p)})).reverse();
+  const out=[];PRIZES.forEach(p=>{for(let k=0;k<p.qty;k++) out.push({place:0,label:'',name:prizeName(p)})});return out;
+}
+const totalCount=()=>drawList().length;
+const prizeFor=i=>drawList()[i]||null;
+function renderPrizes(){
+  const opt=(list,v)=>list.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('');
+  const L=list(), pl=PMODE==='places';
+  $('prizes').innerHTML=L.map((p,i)=>`<div class="prize" data-i="${i}">
+    <div class="ph"><span>${pl?ord(i+1)+' place':'Prize '+(i+1)}</span><button type="button" data-act="del" ${L.length<2||S.locked?'disabled':''} aria-label="Remove ${pl?ord(i+1)+' place':'prize '+(i+1)}">Remove</button></div>
+    <label class="f">Account type<select data-k="type">${opt(['Challenge','Instant Funded'],p.type)}</select></label>
+    ${p.type==='Challenge'?`<label class="f">Challenge type<select data-k="model">${opt(['Core','Rapid'],p.model)}</select></label>`:'<span></span>'}
+    <label class="f">Account size<select data-k="size">${opt(SIZES,p.size)}</select></label>
+    ${pl?'<span></span>':`<label class="f">Winners<input type="number" min="1" max="100" data-k="qty" value="${p.qty}"></label>`}
+  </div>`).join('');
+  $('prizes').querySelectorAll('select,input').forEach(el=>el.disabled=S.locked);
+  $('addPrize').disabled=S.locked;
+  $('addPrize').textContent=pl?'+ Add place':'+ Add prize';
+  $('pmodeSeg').querySelectorAll('button').forEach(b=>{b.disabled=S.locked;b.classList.toggle('on',b.dataset.v===PMODE)});
+}
+const S = {
+  headers:[], rows:[], sample:true, fileName:'',
+  map:{date:-1,email:-1,first:-1,last:-1,name:-1,order:-1,status:-1,product:-1,coupon:-1},
+  tz:'local', mode:'order', statusOff:new Set(), productW:new Map(),
+  entrants:[], tickets:[], ordersInRange:0,
+  locked:false, fp:'', seed:'', winners:[], busy:false
+};
+
+/* ---------- Beispieldaten ---------- */
+function sampleData(){
+  const first=['Lukas','Mia','Jonas','Lea','Finn','Emma','Paul','Hannah','Ben','Sophie','Elias','Lina','Noah','Marie','Felix','Clara','Leon','Anna','Tim','Laura','Max','Julia','David','Nina','Jan','Sara','Tom','Lena','Erik','Ida'];
+  const last=['Becker','Wagner','Schulz','Hoffmann','Koch','Richter','Klein','Wolf','Neumann','Braun','Krüger','Hartmann','Lange','Werner','Krause'];
+  const prod=['50K Challenge','50K Challenge','100K Challenge','50K Instant Funded','25K Instant Funded','Reset'];
+  const st=['paid','paid','paid','paid','paid','paid','refunded','failed'];
+  const codes=['TRADEX','Tradex','tradex','TRADEX','','IQ10',''];
+  let s=7; const r=()=>{s=(s*16807)%2147483647;return s/2147483647};
+  const rows=[]; const people=[];
+  for(let i=0;i<42;i++){const f=first[Math.floor(r()*first.length)], l=last[Math.floor(r()*last.length)];people.push([f+' '+l,(f+'.'+l).toLowerCase().replace('ü','ue')+(Math.floor(r()*90)+10)+'@example.com'])}
+  const start=Date.UTC(2026,9,22,8), span=40*36e5;
+  for(let i=0;i<90;i++){const p=people[Math.floor(r()*people.length)];const t=new Date(start+r()*span);
+    rows.push(['ord_'+(48210+i),t.toISOString().slice(0,19)+'Z',p[1],p[0],prod[Math.floor(r()*prod.length)],st[Math.floor(r()*st.length)],codes[Math.floor(r()*codes.length)],(99+Math.floor(r()*4)*100).toFixed(2)])}
+  return {headers:['Order ID','Created At','Customer Email','Customer Name','Product','Status','Promo Code','Amount'],rows};
+}
+
+/* ---------- Parsing ---------- */
+function parseCSV(text){
+  text=text.replace(/^﻿/,'');
+  const firstLine=text.split(/\r?\n/)[0]||'';
+  const cnt=d=>firstLine.split(d).length;
+  const delim=[',',';','\t'].sort((a,b)=>cnt(b)-cnt(a))[0];
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++} else q=false } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===delim){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(f);rows.push(row);row=[];f=''; }
+    else f+=c;
+  }
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  const clean=rows.filter(r=>r.some(x=>String(x).trim()!==''));
+  return {headers:(clean.shift()||[]).map(h=>String(h).trim()),rows:clean};
+}
+function mk(y,mo,d,h,mi,s,utc){return utc?Date.UTC(y,mo-1,d,h,mi,s):new Date(y,mo-1,d,h,mi,s).getTime()}
+function parseDate(v,utc){
+  if(v==null||v==='') return NaN;
+  if(typeof v==='number'){ if(v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return mk(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds(),utc)} v=String(v) }
+  const s=String(v).trim(); let m;
+  if(/^\d{10}(\.\d+)?$/.test(s)) return +s*1000;
+  if(/^\d{13}$/.test(s)) return +s;
+  if(/^\d{5}(\.\d+)?$/.test(s)) return parseDate(+s,utc);
+  if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?\s*(Z|[+-]\d{2}:?\d{2}|UTC|GMT)?$/i)){
+    const a=[+m[1],+m[2],+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)];
+    if(!m[7]) return mk(...a,utc);
+    const z=m[7].toUpperCase(); const base=Date.UTC(a[0],a[1]-1,a[2],a[3],a[4],a[5]);
+    if(z==='Z'||z==='UTC'||z==='GMT') return base;
+    const o=z.replace(':',''); const sign=o[0]==='-'?-1:1; return base-sign*(+o.slice(1,3)*60+ +o.slice(3,5))*6e4;
+  }
+  if(m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})(?:[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/)){
+    let y=+m[3]; if(y<100) y+=2000; return mk(y,+m[2],+m[1],+(m[4]||0),+(m[5]||0),+(m[6]||0),utc);
+  }
+  if(m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?$/i)){
+    let a=+m[1],b=+m[2],y=+m[3]; if(y<100) y+=2000; let h=+(m[4]||0);
+    if(m[7]){const pm=m[7].toUpperCase()==='PM'; if(pm&&h<12) h+=12; if(!pm&&h===12) h=0;}
+    const [d,mo]=a>12?[a,b]:[b,a]; return mk(y,mo,d,h,+(m[5]||0),+(m[6]||0),utc);
+  }
+  const t=Date.parse(s); return t;
+}
+function guess(headers){
+  const find=(res,not)=>headers.findIndex(h=>res.some(r=>r.test(h))&&!(not&&not.test(h)));
+  return {
+    date:find([/created|paid.?at|purchase|order.?date|datum|^date$|date|time/i],/update|expire|end|renew|birth/i),
+    email:find([/e-?mail/i]),
+    first:find([/first.?name|vorname|given.?name|^first$/i]),
+    last:find([/last.?name|nachname|surname|family.?name|^last$/i]),
+    name:find([/full.?name|customer.?name|billing.?name|^name$|kunde|customer$|^user$|username|user.?name|name/i],/product|plan|file|company|first|last|vor|nach|sur|given|family/i),
+    order:find([/order.?id|bestell|transaction|payment.?id|receipt|invoice|^id$/i]),
+    status:find([/status/i]),
+    product:find([/product|produkt|plan|item|title|offer/i],/code|promo|coupon/i),
+    coupon:find([/coupon|promo|discount|rabatt|voucher|gutschein|affiliate.?code|^code$/i],/amount|betrag|value|wert/i)
+  };
+}
+
+/* ---------- Masking & Hash ---------- */
+function maskEmail(e){
+  e=String(e||'').trim().toLowerCase(); const at=e.indexOf('@'); if(at<1) return e?e[0]+'•••':'—';
+  const loc=e.slice(0,at), dom=e.slice(at+1), dot=dom.lastIndexOf('.');
+  const tld=dot>0?dom.slice(dot):''; return loc[0]+'•••@'+(dom[0]||'')+'•••'+tld;
+}
+function maskName(n){
+  n=String(n||'').trim(); if(!n) return '';
+  const p=n.split(/\s+/); const f=p[0].charAt(0).toUpperCase()+p[0].slice(1);
+  return f+(p.length>1?' '+p[p.length-1][0].toUpperCase()+'.':'');
+}
+async function sha(str){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const fmtDate=(ms,withTime)=>{if(!isFinite(ms)) return '—';const d=new Date(ms);const o={day:'2-digit',month:'2-digit',year:'numeric',timeZone:S.tz==='utc'?'UTC':undefined};if(withTime){o.hour='2-digit';o.minute='2-digit'}return d.toLocaleString('en-GB',o)+(withTime&&S.tz==='utc'?' UTC':'')};
+const BAD=/refund|cancel|fail|void|dispute|chargeback|storn|erstatt|declin|pending|unpaid|incomplete|expired/i;
+
+/* ---------- Daten laden ---------- */
+function setData(d,fileName,sample){
+  S.headers=d.headers; S.rows=d.rows; S.sample=sample; S.fileName=fileName;
+  S.map=guess(d.headers);
+  KEYS.forEach(k=>{
+    const sel=$('c_'+k); sel.innerHTML='<option value="-1">— none —</option>'+d.headers.map((h,i)=>`<option value="${i}">${esc(h||'Column '+(i+1))}</option>`).join('');
+    sel.value=S.map[k];
+  });
+  S.fileBadge=sample?'<span class="badge sample">Sample data</span>':'<span class="badge">'+esc(fileName)+'</span>';
+  buildFilters(); recompute();
+}
+const CATS=[
+  {label:'Challenge 50K',type:/challenge|evaluation/i,size:50,w:1},
+  {label:'Challenge 100K',type:/challenge|evaluation/i,size:100,w:1},
+  {label:'Challenge 200K',type:/challenge|evaluation/i,size:200,w:1},
+  {label:'Instant Funded 50K',type:/instant/i,size:50,w:2},
+  {label:'Instant Funded 100K',type:/instant/i,size:100,w:2}
+];
+const CAT_DEFAULT=CATS.map(c=>c.w);
+const sizeRe=n=>new RegExp('(^|[^0-9])('+n+'\\s?k|'+n+'[.,\\s]?000)(?![0-9])','i');
+CATS.forEach(c=>c.re=sizeRe(c.size));
+const catOf=p=>CATS.findIndex(c=>c.type.test(p)&&c.re.test(p));
+const fmtInput=ms=>{const d=new Date(ms),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+function buildFilters(){
+  S.statusOff.clear();
+  const counts=col=>{const m=new Map();S.rows.forEach(r=>{const v=String(r[col]??'').trim()||'(empty)';m.set(v,(m.get(v)||0)+1)});return [...m].sort((a,b)=>b[1]-a[1])};
+  if(S.map.status>=0){
+    const c=counts(S.map.status); c.forEach(([v])=>{if(BAD.test(v)) S.statusOff.add(v)});
+    $('statusChecks').innerHTML=c.map(([v,n])=>`<label><input type="checkbox" data-v="${esc(v)}" ${S.statusOff.has(v)?'':'checked'}><span>${esc(v)}</span></label>`).join('');
+    $('statusWrap').hidden=false;
+  } else $('statusWrap').hidden=true;
+  {
+    const n=CATS.map(()=>0); if(S.map.product>=0) S.rows.forEach(r=>{const i=catOf(String(r[S.map.product]??''));if(i>=0) n[i]++});
+    $('productChecks').innerHTML=CATS.map((c,i)=>`<label class="wt"><span>${c.label}</span><input type="number" min="0" max="20" step="1" data-i="${i}" value="${c.w}" aria-label="Tickets for ${c.label}"></label>`).join('');
+    $('productWrap').hidden=false;
+  }
+}
+
+/* ---------- Teilnehmer berechnen ---------- */
+async function recompute(){
+  if(S.locked) return;
+  const utc=S.tz==='utc', m=S.map;
+  const from=parseDate($('from').value,utc), to=NaN;
+  const warn=[];
+  if(S.rows.length&&m.date<0) warn.push('No date column found.');
+  const hasName=m.name>=0||m.first>=0||m.last>=0;
+  if(S.rows.length&&m.email<0&&!hasName) warn.push('An email or name column is required.');
+  if(S.rows.length&&!hasName) warn.push('No name column found: winners will only be shown as a masked email.');
+  let bad=0; const people=new Map(); let orders=0; const F={period:0,status:0,code:0,product:0};
+  for(const r of S.rows){
+    if(m.date<0||(m.email<0&&!hasName)) break;
+    const t=parseDate(r[m.date],utc); if(!isFinite(t)){bad++;continue}
+    if(isFinite(from)&&t<from) continue; if(isFinite(to)&&t>to+59999) continue; F.period++;
+    if(m.status>=0&&S.statusOff.has(String(r[m.status]??'').trim()||'(empty)')) continue; F.status++;
+    let w=1;
+    if(m.product>=0){const i=catOf(String(r[m.product]??''));w=i<0?0:CATS[i].w;}
+    if(w<=0) continue; F.product++;
+    const email=m.email>=0?String(r[m.email]||'').trim().toLowerCase():'';
+    const fn=m.first>=0?String(r[m.first]||'').trim():'', ln=m.last>=0?String(r[m.last]||'').trim():'';
+    const name=(fn||ln)?(fn+' '+ln).trim():(m.name>=0?String(r[m.name]||'').trim():'');
+    const key=email||name.toLowerCase(); if(!key) continue;
+    orders++;
+    if(!people.has(key)) people.set(key,{key,email,name,orders:[]});
+    const p=people.get(key); if(!p.name&&name) p.name=name;
+    p.orders.push({t,w,id:m.order>=0?String(r[m.order]||''):''});
+  }
+  if(bad) warn.push(bad+' rows with an unreadable date were skipped.');
+  const list=[...people.values()];
+  await Promise.all(list.map(async p=>{p.hash=await sha(p.key);p.losId=p.hash.slice(0,8).toUpperCase();p.orders.sort((a,b)=>a.t-b.t);p.first=p.orders[0].t}));
+  list.sort((a,b)=>a.losId<b.losId?-1:1);
+  const tickets=[];
+  list.forEach(p=>{const n=S.mode==='order'?p.orders.reduce((a,o)=>a+o.w,0):1;p.tickets=n;for(let i=1;i<=n;i++) tickets.push({id:p.losId+'-'+String(i).padStart(3,'0'),p})});
+  tickets.sort((a,b)=>a.id<b.id?-1:1);
+  S.entrants=list; S.tickets=tickets; S.ordersInRange=orders;
+  $('ruleWarn').textContent=warn.join(' '); $('ruleWarn').className='note'+(warn.length?' warn':'');
+  render();
+}
+
+/* ---------- Render ---------- */
+function render(){
+  const count=totalCount();
+  const utc=S.tz==='utc';
+  const chips=[];
+  chips.push(`Code <b>${PROMO}</b> only`);
+  if(S.mode==='order'){
+    if(S.map.product<0) chips.push('<b>1 ticket</b> per order');
+    else if(CATS.every((c,i)=>c.w===CAT_DEFAULT[i])) chips.push('Challenge 50K/100K/200K = <b>1 ticket</b>','Instant Funded 50K/100K = <b>2 tickets</b>');
+    else CATS.filter(c=>c.w>0).forEach(c=>chips.push(`${c.label} = <b>${c.w} ${c.w===1?'ticket':'tickets'}</b>`));
+    chips.push('Every order increases your chance');
+  } else chips.push('<b>1 ticket</b> per person');
+  chips.push('One win per person');
+  if(S.map.status>=0) chips.push('Refunded orders do not count');
+  $('rulesLine').innerHTML=chips.map(c=>`<span>${c}</span>`).join('');
+  $('fileInfo').innerHTML=S.rows.length?S.fileBadge+' '+S.ordersInRange.toLocaleString('en-US')+' eligible orders':'No file loaded yet';
+  const pl=PMODE==='places', L=list();
+  const plain=L.map((p,i)=>pl?`${ord(i+1)}: ${prizeName(p)}`:`${p.qty}× ${prizeName(p)}`).join(pl?' · ':' + ');
+  $('headline').innerHTML=L.map((p,i)=>{const t=p.type==='Challenge'?p.model+' Challenge':p.type;return `<span class="pl">${pl?`<span class="rk">${ord(i+1)}</span> `:p.qty+'× '}${esc(p.size)} <em>${esc(t)}</em></span>`}).join('');
+  $('headline').classList.toggle('multi',L.length>1);
+  $('topPrize').textContent='Live Giveaway · '+plain;
+  document.title='IQ Capital Giveaway · '+plain;
+  $('prizeNote').textContent=pl?'Drawn from the last place up: '+L.map((_,i)=>ord(L.length-i)).join(', ')+'.':(L.length>1?'Winners are drawn in this order: Prize 1 first, then Prize 2, and so on.':'');
+  $('s_orders').textContent=S.ordersInRange.toLocaleString('en-US');
+  $('s_people').textContent=S.entrants.length.toLocaleString('en-US');
+  $('s_tickets').textContent=S.tickets.length.toLocaleString('en-US');
+  $('s_win').textContent=S.winners.length+' / '+count;
+  const podMode=PMODE==='places';
+  $('podium').hidden=!podMode;
+  if(podMode){
+    const cls={1:'g',2:'s',3:'b'}, nm={1:'Gold',2:'Silver',3:'Bronze'};
+    $('podium').innerHTML=[2,1,3].filter(k=>k<=PLACES.length).map(k=>{const w=S.winners.find(x=>x.place===k), p=PLACES[k-1];
+      return `<div class="pod ${cls[k]}${w&&w===S.winners[S.winners.length-1]?' new':''}"><div class="who">${w?`<div class="nm">${esc(maskName(w.p.name)||maskEmail(w.p.email))}</div><div class="ch">${fmtPct(w.p.tickets/w.pool)} chance · ${w.p.tickets} of ${w.pool.toLocaleString('en-US')}</div>`:'<div class="nm tbd">?</div>'}<div class="pz">${esc(prizeName(p))}</div></div><div class="blk"><b>${ord(k)}</b></div></div>`}).join('');
+  }
+  $('winners').innerHTML=[...S.winners].filter(w=>!podMode||w.place>3).sort((a,b)=>(a.place||a.n)-(b.place||b.n)).map(w=>`<div class="win"><div class="k">${w.label?esc(w.label):'Winner '+w.n}</div>${w.prize?`<div class="p">${esc(w.prize)}</div>`:''}<div class="n">${esc(maskName(w.p.name)||maskEmail(w.p.email))}</div><div class="c">${w.p.tickets} of ${w.pool.toLocaleString('en-US')} tickets · ${fmtPct(w.p.tickets/w.pool)} chance</div><div class="m">Ticket ${esc(w.ticket)} · ${esc(maskEmail(w.p.email))}</div></div>`).join('');
+  // Steuerung
+  document.querySelectorAll('.panel select:not([data-k]), #from, #tzSeg button, #modeSeg button, .checks input').forEach(el=>el.disabled=S.locked);
+  const remainingPeople=S.entrants.length-S.winners.length;
+  $('drawBtn').disabled=S.busy||S.winners.length>=count||remainingPeople<=0;
+  $('resetBtn').disabled=!S.locked||S.busy;
+  $('adminStep').hidden=!S.winners.length;
+  $('admin').innerHTML=S.winners.map((w,i)=>`<div class="w"><code>${w.place?ord(w.place):'#'+w.n}</code><span>${esc(w.p.losId)}${w.prize?' · '+esc(w.prize):''}</span>${w.p.email?`<button class="btn" data-copy="email" data-i="${i}">Email</button>`:''}${w.p.name?`<button class="btn" data-copy="name" data-i="${i}">Name</button>`:''}${w.p.orders.some(o=>o.id)?`<button class="btn" data-copy="order" data-i="${i}">Order ID</button>`:''}</div>`).join('');
+}
+
+/* ---------- Ziehung ---------- */
+function fmtPct(x){
+  const p=x*100;
+  const d=p>=10?1:p>=1?2:p>=0.1?3:4;
+  return p.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+}
+function confetti(){
+  if(reduce) return;
+  const cv=$('confetti'), ctx=cv.getContext('2d'), dpr=window.devicePixelRatio||1;
+  const W=cv.width=innerWidth*dpr, H=cv.height=innerHeight*dpr;
+  const r=$('drum').getBoundingClientRect(), ox=(r.left+r.width/2)*dpr, oy=(r.top+r.height/2)*dpr;
+  const cols=['#1f5b48','#3f9c7a','#a9d6c4','#0d0f0e','#e2c46a','#7fcfae'];
+  const P=[];
+  for(let i=0;i<170;i++){const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.3, v=(7+Math.random()*12)*dpr;
+    P.push({x:ox+(Math.random()-.5)*r.width*.5*dpr,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:(5+Math.random()*6)*dpr,h:(8+Math.random()*8)*dpr,rot:Math.random()*6,vr:(Math.random()-.5)*.35,c:cols[i%cols.length],life:0})}
+  const t0=performance.now();
+  (function f(t){const el=t-t0;ctx.clearRect(0,0,W,H);
+    for(const p of P){p.vy+=.32*dpr;p.vx*=.99;p.vy*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=Math.max(0,1-el/3200);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.rot*2)));ctx.restore()}
+    if(el<3300) requestAnimationFrame(f); else ctx.clearRect(0,0,W,H);
+  })(t0);
+}
+function randIndex(n){
+  const lim=Math.floor(0x100000000/n)*n, a=new Uint32Array(1);
+  do crypto.getRandomValues(a); while(a[0]>=lim);
+  return a[0]%n;
+}
+async function draw(){
+  const count=totalCount();
+  if(S.busy||S.winners.length>=count||!S.tickets.length) return;
+  S.locked=true; S.busy=true; renderPrizes();
+  const won=new Set(S.winners.map(w=>w.p.key));
+  const pool=S.tickets.filter(t=>!won.has(t.p.key));
+  if(!pool.length){S.busy=false;render();return}
+  const n=S.winners.length+1;
+  const pz=prizeFor(n-1), pzName=pz?pz.name:'', pzLabel=pz&&pz.label?pz.label:'Winner '+n;
+  const idx=randIndex(pool.length);
+  const tk=pool[idx];
+  render();
+  const drum=$('drum'); drum.classList.remove('hit','pop'); drum.classList.add('rolling'); $('drumChance').hidden=true;
+  $('drumLabel').textContent='Drawing '+(pz&&pz.label?pz.label:'winner '+n)+(pzName?' · '+pzName:'');
+  if(!reduce&&pool.length>1){
+    let delay=40, elapsed=0;
+    await new Promise(res=>{const step=()=>{const r=pool[Math.floor(Math.random()*pool.length)].p;
+      $('drumName').textContent=maskName(r.name)||maskEmail(r.email); $('drumSub').textContent='Ticket '+r.losId;
+      elapsed+=delay; delay*=1.09; if(elapsed>2600) return res(); setTimeout(step,delay)}; step()});
+  }
+  drum.classList.remove('rolling','pop'); void drum.offsetWidth; drum.classList.add('hit','pop');
+  $('drumLabel').textContent=pzLabel+(pzName?' · '+pzName:'');
+  $('drumName').textContent=maskName(tk.p.name)||maskEmail(tk.p.email);
+  const own=tk.p.tickets;
+  $('drumChance').innerHTML=`Winning chance <b>${fmtPct(own/pool.length)}</b> · ${own} ${own===1?'ticket':'tickets'} of ${pool.length.toLocaleString('en-US')}`;
+  $('drumChance').hidden=false;
+  $('drumSub').textContent='Ticket '+tk.id+' · '+maskEmail(tk.p.email);
+  confetti();
+  S.winners.push({n,p:tk.p,ticket:tk.id,pool:pool.length,prize:pzName,label:pz&&pz.label?pz.label:'',place:pz?pz.place:0});
+  S.busy=false; render();
+}
+function reset(){
+  S.locked=false;S.winners=[];S.busy=false;renderPrizes();
+  $('drum').className='drum';$('drumChance').hidden=true;$('drumLabel').textContent='Ready';$('drumName').textContent='Draw starts soon';$('drumSub').textContent='';
+  recompute();
+}
+async function copy(text,msg){
+  try{await navigator.clipboard.writeText(text);toast(msg)}
+  catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast(msg)}catch(_){toast('Copy failed')} ta.remove();}
+}
+let tt; function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1800)}
+
+/* ---------- Events ---------- */
+async function loadFile(file){
+  if(!file) return;
+  try{
+    let d;
+    if(/\.xlsx?$/i.test(file.name)){
+      if(!window.XLSX){toast('Excel reader not loaded, please export as CSV');return}
+      const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+      const arr=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+      d={headers:(arr.shift()||[]).map(h=>String(h).trim()),rows:arr.filter(r=>r.some(x=>String(x).trim()!==''))};
+    } else d=parseCSV(await file.text());
+    if(!d.headers.length){toast('File is empty');return}
+    reset(); setData(d,file.name,false); toast(d.rows.length.toLocaleString('en-US')+' rows loaded');
+  }catch(e){toast('Could not read the file')}
+}
+const drop=$('drop');
+drop.addEventListener('click',()=>$('file').click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');if(!S.locked) loadFile(e.dataTransfer.files[0])});
+$('file').addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value=''});
+KEYS.forEach(k=>$('c_'+k).addEventListener('change',e=>{S.map[k]=+e.target.value;if(k==='status'||k==='product') buildFilters();recompute()}));
+$('from').addEventListener('change',recompute);
+$('productChecks').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null) return;CATS[+i].w=Math.max(0,+e.target.value||0);recompute()});
+$('prizes').addEventListener('change',e=>{const el=e.target,k=el.dataset.k;if(!k) return;const p=list()[+el.closest('.prize').dataset.i];
+  if(k==='qty'){p.qty=Math.max(1,Math.min(100,Math.round(+el.value)||1));el.value=p.qty} else p[k]=el.value;
+  if(k==='type') renderPrizes(); render()});
+$('prizes').addEventListener('input',e=>{const el=e.target;if(el.dataset.k!=='qty') return;const v=Math.round(+el.value);if(v>=1&&v<=100){list()[+el.closest('.prize').dataset.i].qty=v;render()}});
+$('prizes').addEventListener('click',e=>{const b=e.target.closest('button[data-act="del"]');if(!b||b.disabled) return;list().splice(+b.closest('.prize').dataset.i,1);renderPrizes();render()});
+$('addPrize').addEventListener('click',()=>{if(PMODE==='places') PLACES.push({type:'Challenge',model:'Core',size:'50K'}); else PRIZES.push({type:'Challenge',model:'Core',size:'50K',qty:1});renderPrizes();render()});
+$('pmodeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled) return;PMODE=b.dataset.v;renderPrizes();render()});
+const seg=(id,key,cb)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled) return;S[key]=b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb&&cb();recompute()});
+seg('tzSeg','tz'); seg('modeSeg','mode');
+const checkHandler=(box,set)=>$(box).addEventListener('change',e=>{const v=e.target.dataset.v;if(e.target.checked) set.delete(v); else set.add(v);recompute()});
+checkHandler('statusChecks',S.statusOff);
+$('drawBtn').addEventListener('click',draw);
+$('resetBtn').addEventListener('click',reset);
+$('admin').addEventListener('click',e=>{const b=e.target.closest('button[data-copy]');if(!b) return;const w=S.winners[+b.dataset.i];
+  const v=b.dataset.copy==='email'?w.p.email:b.dataset.copy==='name'?w.p.name:w.p.orders.map(o=>o.id).filter(Boolean).join(', ');copy(v,'Copied to clipboard')});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)&&!e.target.isContentEditable){e.preventDefault();draw()}});
+
+$('from').value='2026-10-22T00:00';
+renderPrizes();
+setData({headers:[],rows:[]},'',false);
+S.fileBadge='';
+})();
+</script>
+
+</body>
+</html>
